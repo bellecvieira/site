@@ -1,0 +1,27 @@
+name: Atualizar site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: site
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - run: |
+          f=$(git log --format= --name-only --diff-filter=AM -- '*.zip' | head -1)
+          unzip -q "$f" -d _site
+          test -f _site/index.html
+      - uses: actions/upload-pages-artifact@v4
+      - id: d
+        uses: actions/deploy-pages@v4
